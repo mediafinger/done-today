@@ -10,7 +10,7 @@ module Mcp
       properties: Schema::PROJECT.merge(
         log: { type: "string", minLength: 3, maxLength: 500, description: "The entry as the user would type it" },
         date: { type: "string", description: "The day, e.g. 2026-03-31 (the default: today)" },
-        status: { type: "string", enum: Entry::STATES, description: "todo by default" },
+        status: { type: "string", enum: Entry::STATES, description: "the user's default for the project when omitted" },
         unlocked: { type: "boolean", description: "Write into a past day" },
         idempotency_key: { type: "string", description: "Retrying with the same key returns the first entry instead of a second one" }
       ),

@@ -38,6 +38,26 @@
 </article>
 
 <article>
+  <header><h3>New entries</h3></header>
+
+  <%= form_with model: @user, url: user_default_entry_status_path, method: :patch, scope: :user do |form| %>
+    <fieldset>
+      <legend>Start as</legend>
+      <% labels = { "todo" => "using it as a todo list", "doing" => "logging work while on it", "done" => "listing the day's accomplishments afterwards" } %>
+      <% Entry::STATES.each do |state| %>
+        <label>
+          <%= form.radio_button :default_entry_status, state %>
+          <b><%= state %></b> &ndash; <%= labels.fetch(state) %>
+        </label>
+      <% end %>
+    </fieldset>
+    <small>Override it per project in the <%= link_to "settings", settings_path %> of an org.</small>
+
+    <%= form.submit "Save default status" %>
+  <% end %>
+</article>
+
+<article>
   <header><h3>Display</h3></header>
 
   <%# full reload: Turbo Drive does not swap attributes on <html> %>

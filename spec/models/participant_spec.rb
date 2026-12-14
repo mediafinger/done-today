@@ -19,6 +19,25 @@ RSpec.describe Participant do
     expect(stranger.errors[:member]).to be_present
   end
 
+  describe "default_entry_status" do
+    let(:participant) { create(:participant, project:) }
+
+    it "is none unless set, the user's applies then" do
+      expect(participant.reload.default_entry_status).to be_nil
+    end
+
+    it "takes a blank one as none" do
+      participant.update!(default_entry_status: "doing")
+      participant.update!(default_entry_status: "")
+
+      expect(participant.reload.default_entry_status).to be_nil
+    end
+
+    it "refuses an unknown status" do
+      expect(participant.update(default_entry_status: "someday")).to be(false)
+    end
+  end
+
   describe "guests" do
     let(:guest) { create(:participant, project:, member: create(:member, :guest, org: project.org)).member }
 

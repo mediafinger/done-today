@@ -24,6 +24,9 @@ class Participant < ApplicationRecord
 
   scope :leads, -> { where(role: "lead") }
 
+  # nil leaves it to the user's default_entry_status
+  normalizes :default_entry_status, with: ->(s) { s.presence }
+
   before_validation :set_org
 
   after_create :grant_pending_participation_request
@@ -33,6 +36,7 @@ class Participant < ApplicationRecord
   validate :member_of_the_projects_org
   validate :guest_leads_no_project
   validates :role, presence: true
+  validates :default_entry_status, inclusion: { in: Entry::STATES }, allow_nil: true
 
   private
 
