@@ -40,7 +40,8 @@ RSpec.describe "Editing a day" do
 
   def focused_id = evaluate_script("document.activeElement.id")
 
-  def wait_for_requests = page.driver.wait_for_network_idle
+  # the window Capybara is on, raises on a timeout (Cuprite 0.22 dropped Driver#wait_for_network_idle)
+  def wait_for_requests = page.driver.current_page.network.wait_idle!
 
   def history_count(entry) = RecordHistory.for_org_record(org:, record: entry).count
 
