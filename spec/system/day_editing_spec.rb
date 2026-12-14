@@ -40,7 +40,8 @@ RSpec.describe "Editing a day" do
 
   def focused_id = evaluate_script("document.activeElement.id")
 
-  def wait_for_requests = page.driver.wait_for_network_idle
+  # Cuprite 0.22 dropped Driver#wait_for_network_idle, raises on a timeout
+  def wait_for_requests = page.driver.browser.network.wait_idle!
 
   def history_count(entry) = RecordHistory.for_org_record(org:, record: entry).count
 
