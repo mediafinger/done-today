@@ -35,6 +35,7 @@ Rails.application.routes.draw do
       end
       resource :display_mode, only: %i[ update ]
       resource :time_zone, only: %i[ update ]
+      resource :default_entry_status, only: %i[ update ]
     end
   end
 
@@ -81,6 +82,8 @@ Rails.application.routes.draw do
         resource :history, only: %i[ show ], controller: "entry_histories"
       end
       resources :participants, only: %i[ create update destroy ]
+      # the signed-in member's own participation overrides their default_entry_status
+      resource :default_entry_status, only: %i[ update ]
       resources :guest_invitations, only: %i[ create destroy ] do
         patch :resend, on: :member
       end

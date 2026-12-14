@@ -31,6 +31,34 @@ RSpec.describe Entries::Create do
     expect(day.entries.sole.status).to eq("doing")
   end
 
+  describe "the default status" do
+    it "is the user's" do
+      member.user.update!(default_entry_status: "done")
+
+      expect(create_entry.entry.status).to eq("done")
+    end
+
+    it "is the participation's, where it overrides the user's" do
+      member.user.update!(default_entry_status: "done")
+      create(:participant, project:, member:, default_entry_status: "doing")
+
+      expect(create_entry.entry.status).to eq("doing")
+    end
+
+    it "is the user's for a participation without an override" do
+      member.user.update!(default_entry_status: "doing")
+      create(:participant, project:, member:)
+
+      expect(create_entry.entry.status).to eq("doing")
+    end
+
+    it "yields to a given status" do
+      create(:participant, project:, member:, default_entry_status: "doing")
+
+      expect(create_entry(status: "done").entry.status).to eq("done")
+    end
+  end
+
   it "keeps an invalid entry unsaved, with its errors" do
     result = nil
 

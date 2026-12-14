@@ -22,7 +22,19 @@
 
   <ul>
     <% @projects.each do |project| %>
-      <li><%= link_to project.name, project_path(current_org, project), method: :get %></li>
+      <li>
+        <%= link_to project.name, project_path(current_org, project), method: :get %>
+        <% if (participation = @participations[project.id]) %>
+          <%= form_with model: participation, url: default_entry_status_path(current_org, project), method: :patch, scope: :participant do |form| %>
+            <fieldset role="group">
+              <%= form.select :default_entry_status, Entry::STATES,
+                    { include_blank: "account default (#{current_user.default_entry_status})" },
+                    aria: { label: "New entries in #{project.name} start as" } %>
+              <%= form.submit "Save" %>
+            </fieldset>
+          <% end %>
+        <% end %>
+      </li>
     <% end %>
   </ul>
 <% else %>

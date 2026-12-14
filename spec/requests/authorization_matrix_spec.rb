@@ -342,6 +342,10 @@ RSpec.describe "Authorization role matrix" do
     patch user_time_zone_path, params: { user: { time_zone: "America/New_York" } }
   end
 
+  row "PATCH /user/default_entry_status", { anonymous: :to_sign_in, no_org: :found, member: :found } do
+    patch user_default_entry_status_path, params: { user: { default_entry_status: "done" } }
+  end
+
   row "GET an unknown path", { anonymous: :to_sign_in, no_org: :not_found, member: :not_found } do
     get "/no/such/page/at/all"
   end
@@ -755,6 +759,23 @@ RSpec.describe "Authorization role matrix" do
     org_owner: :written
   }, written: -> { !colleague.participations.exists?(project:) } do
     delete participant_path(org, project, colleague.participations.find_by!(project:))
+  end
+
+  # one's own participation, so it takes logging entries in P
+  row "PATCH /:org/:project/default_entry_status", {
+    **locked_out, outsider: :not_found, member: :not_found, observer: :forbidden, participant: :written, project_lead: :written,
+    org_owner: :forbidden
+  }, written: -> { project.participants.exists?(default_entry_status: "done") } do
+    patch default_entry_status_path(org, project), params: { participant: { default_entry_status: "done" } }
+  end
+
+  row "PATCH /:org/:project/default_entry_status with P archived", {
+    **locked_out, outsider: :not_found, member: :not_found, observer: :forbidden, participant: :forbidden, project_lead: :forbidden,
+    org_owner: :forbidden
+  }, written: -> { project.participants.exists?(default_entry_status: "done") } do
+    project.archive!
+
+    patch default_entry_status_path(org, project), params: { participant: { default_entry_status: "done" } }
   end
 
   # internals ask to join a project they cannot read, guests only know their own projects

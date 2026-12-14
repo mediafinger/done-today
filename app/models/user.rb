@@ -39,6 +39,8 @@ class User < ApplicationRecord
   validates :password, not_pwned: { message: "might easily be guessed" }, if:  :production_env
   validates :password_digest, presence: true
   validates :display_mode, inclusion: { in: DISPLAY_MODES }
+  # a participation may override it per project, see Entries::Create
+  validates :default_entry_status, inclusion: { in: Entry::STATES }
   validates :time_zone, inclusion: { in: TIME_ZONES, message: "%{value} is not a known time zone" }
   validates :unconfirmed_email, allow_nil: true,
     format: { with: URI::MailTo::EMAIL_REGEXP, message: "%{value} is not a valid email format" }

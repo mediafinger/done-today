@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_21_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -145,6 +145,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_21_110000) do
 
   create_table "participants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.enum "default_entry_status", enum_type: "entry_status"
     t.uuid "member_id", null: false
     t.uuid "org_id", null: false
     t.uuid "project_id", null: false
@@ -241,6 +242,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_21_110000) do
     t.boolean "admin", default: false
     t.text "bio"
     t.datetime "created_at", null: false
+    t.enum "default_entry_status", default: "todo", null: false, enum_type: "entry_status"
     t.enum "display_mode", default: "system", null: false, enum_type: "display_mode"
     t.string "email", null: false
     t.uuid "last_org_id"

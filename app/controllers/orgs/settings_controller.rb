@@ -12,6 +12,8 @@ module Orgs
 
     def show
       @projects = authorized_scope(Project.all).active.order(:name)
+      # the projects to log in, each may override the user's default_entry_status
+      @participations = current_member.participations.where(role: ProjectPolicy::WRITE_ROLES).index_by(&:project_id) if current_org
       @orgs = current_user.orgs.merge(Member.active).order(:name)
       @admins = User.where(admin: true).order(:name) if allowed_to?(:access?, :admin)
     end

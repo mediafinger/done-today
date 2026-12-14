@@ -108,6 +108,10 @@ RSpec.describe User do
       expect(build(:user, display_mode: "sepia")).not_to be_valid
     end
 
+    it "refuses an unknown default entry status" do
+      expect(build(:user, default_entry_status: "someday")).not_to be_valid
+    end
+
     it "refuses an unknown time zone, and a Rails zone name instead of an IANA identifier" do
       expect(build(:user, time_zone: "Mars/Olympus_Mons")).not_to be_valid
       expect(build(:user, time_zone: "Berlin")).not_to be_valid
@@ -118,6 +122,12 @@ RSpec.describe User do
   describe "time_zone" do
     it "defaults to Europe/Berlin" do
       expect(create(:user).reload.time_zone).to eq("Europe/Berlin")
+    end
+  end
+
+  describe "default_entry_status" do
+    it "defaults to todo" do
+      expect(create(:user).reload.default_entry_status).to eq("todo")
     end
   end
 
