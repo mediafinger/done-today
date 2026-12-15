@@ -27,6 +27,9 @@ RSpec.describe "Editing a day" do
 
   def entry_item(entry) = find("li##{dom_id(entry)}")
 
+  # a saved entry's field, never the new entry field, which still holds the text until the request ends
+  def saved_entry_field = /\Alog_entry_/
+
   # Types with real key events. Cuprite's fill_in ends with a synthetic blur, which saves the field.
   def retype(field, text)
     field.execute_script("this.value = ''")
@@ -60,7 +63,7 @@ RSpec.describe "Editing a day" do
       retype(new_entry_field, "Wrote a browser spec")
       new_entry_field.send_keys(:enter)
 
-      within("#editable-entries") { expect(page).to have_field(with: "Wrote a browser spec") }
+      expect(page).to have_field(id: saved_entry_field, with: "Wrote a browser spec")
       expect(page).to have_no_text("You have not logged anything on this day yet")
       expect(new_entry_field.value).to eq("")
       expect(focused_id).to eq(new_entry_field[:id])
@@ -73,7 +76,7 @@ RSpec.describe "Editing a day" do
       retype(new_entry_field, "Logged on blur")
       new_entry_field.send_keys(:tab)
 
-      within("#editable-entries") { expect(page).to have_field(with: "Logged on blur") }
+      expect(page).to have_field(id: saved_entry_field, with: "Logged on blur")
       expect(member.entries.pluck(:log)).to eq([ "Logged on blur" ])
     end
   end
