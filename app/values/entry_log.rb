@@ -61,6 +61,9 @@ class EntryLog
 
   TIME_KINDS = { "start" => :start, "end" => :end, "from" => :from, "to" => :to }.freeze
 
+  # issues that already explain why a line has no duration
+  NO_DURATION_ISSUES = %i[invalid_time invalid_duration negative_range zero_duration open_range].freeze
+
   # Marks a break of the working day, never a tag that times are reported for.
   BREAK_TAG = "break"
 
@@ -191,6 +194,7 @@ class EntryLog
     @duration_minutes = resolve_duration
     check_open_range
     check_tag_time
+    check_break_time
   end
 
   def times
@@ -264,6 +268,14 @@ class EntryLog
     elsif others.none?
       add_issue(:untagged_duration, :info, "#{time} has no #tag, is one missing?")
     end
+  end
+
+  # A #break without a duration is left out of the total.
+  def check_break_time
+    return unless tags.include?(BREAK_TAG) && duration_minutes.nil?
+    return if issues.any? { NO_DURATION_ISSUES.include?(it.code) }
+
+    add_issue(:break_without_time, :warning, "#break has no valid for~ or from@ / to@, it subtracts nothing")
   end
 
   def add_issue(code, severity, message)
