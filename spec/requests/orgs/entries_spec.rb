@@ -325,6 +325,21 @@ RSpec.describe "Orgs::Entries" do
       expect(response.body).to include("Typed and blurred")
     end
 
+    it "offers to validate the day once an entry is created" do
+      date = Time.zone.yesterday
+      post entries_path(org, project), params: { entry: { date: date.iso8601, log: "The first one" }, unlocked: "1" },
+        as: :turbo_stream
+
+      stream = Nokogiri::HTML(response.body).at_css("turbo-stream[action='update'][target='validate-day']")
+      expect(stream.at_css("template a")["href"]).to eq(edit_day_path(org, project, date, unlocked: true, validate: "1"))
+    end
+
+    it "does not offer to validate when the entry is refused" do
+      post entries_path(org, project), params: { entry: { date: Time.zone.today.iso8601, log: "x" } }, as: :turbo_stream
+
+      expect(response.body).not_to include(%(target="validate-day"))
+    end
+
     it "removes a deleted entry from the list" do
       create(:entry, day: entry.day, member:, log: "Stays on the day")
 

@@ -67,6 +67,19 @@ RSpec.describe "Editing a day" do
       expect(page_replaced?).to be(false)
     end
 
+    it "offers to validate the day after its first entry" do
+      visit edit_day_path(org, project, today)
+      expect(page).to have_field(placeholder: "What have you done today?")
+      expect(page).to have_no_link("validate")
+
+      retype(new_entry_field, "start@09:00 kickoff")
+      new_entry_field.send_keys(:enter)
+
+      click_link "validate"
+
+      expect(page).to have_css("#time-issues", text: "has no end@")
+    end
+
     it "saves it when the field is left" do
       visit edit_day_path(org, project, today)
 

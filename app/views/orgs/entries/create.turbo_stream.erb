@@ -6,6 +6,11 @@
   <%= turbo_stream.before "new-entry",
         partial: "orgs/entries/editable_entry",
         locals: { entry: @entry, unlocked: @unlocked } %>
+
+  <%# the page offered no validate button while the day was empty %>
+  <%= turbo_stream.update "validate-day",
+        partial: "orgs/days/validate_button",
+        locals: { project: current_project, date: @entry.day.date, unlocked: @unlocked } %>
 <% end %>
 
 <%= turbo_stream.replace "new-entry",
