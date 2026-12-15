@@ -354,6 +354,23 @@ RSpec.describe EntryLog do
       expect(codes("#break #lunch #food from@12:00 to@13:00")).to eq([ :break_with_tag ])
     end
 
+    it "warns when a #break line has no time, which then subtracts nothing" do
+      log = parse("#break lunch")
+
+      expect(log.issues.map(&:code)).to eq([ :break_without_time ])
+      expect(log.issues.first.severity).to eq(:warning)
+      expect(log.issues.first.message).to eq("#break has no valid for~ or from@ / to@, it subtracts nothing")
+      expect(codes("#break start@12:00")).to eq([ :break_without_time ])
+    end
+
+    it "does not repeat a #break line's time issue already reported" do
+      expect(codes("#break for~1hh")).to eq([ :invalid_duration ])
+      expect(codes("#break from@12:75 to@13:00")).to eq([ :invalid_time ])
+      expect(codes("#break from@13:00 to@12:00")).to eq([ :negative_range ])
+      expect(codes("#break from@12:00 to@12:00")).to eq([ :zero_duration ])
+      expect(codes("#break from@12:00")).to eq([ :open_range ])
+    end
+
     it "hints at a forgotten tag when a duration has none" do
       log = parse("Call with the client from@11:00 to@12:30")
 

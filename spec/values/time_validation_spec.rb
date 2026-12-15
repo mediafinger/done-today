@@ -255,6 +255,13 @@ RSpec.describe TimeValidation do
     end
   end
 
+  describe "a #break line without a time" do
+    it "reports it, the break is not subtracted" do
+      expect(messages(entry("start@09:00"), entry("#break lunch"), entry("end@17:00")))
+        .to eq([ "#break has no valid for~ or from@ / to@, it subtracts nothing" ])
+    end
+  end
+
   describe "several members" do
     it "checks each member on their own, in alphabetical order" do
       bert = create(:member, org: day.org, name: "bert")

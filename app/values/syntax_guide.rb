@@ -106,6 +106,11 @@ class SyntaxGuide
       markup: "#break", log: "#break #lunch for~30m",
       meaning: "A break as well. #break is no tag for times, so the 30m are not counted for #lunch, and the line is listed as an issue.",
       parsed: { tags: %w[break lunch], duration_minutes: 30, timed_tag: nil, issues: %i[break_with_tag] }
+    ),
+    Example.new(
+      markup: "#break", log: "#break lunch",
+      meaning: "A break needs a for~ or from@ / to@. Without one nothing is subtracted, and the line is listed as an issue.",
+      parsed: { tags: %w[break], duration_minutes: nil, issues: %i[break_without_time] }
     )
   ].freeze
 
