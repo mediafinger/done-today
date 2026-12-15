@@ -238,6 +238,23 @@ RSpec.describe TimeValidation do
     end
   end
 
+  describe "an end@ that is still doing" do
+    it "reports it, the day is not over yet" do
+      expect(codes(entry("start@09:00"), entry("end@17:00", status: "doing"))).to eq([ :doing_end ])
+      expect(messages(entry("start@09:00"), entry("end@17:00", status: "doing")))
+        .to eq([ "end@17:00 is still marked as doing" ])
+    end
+
+    it "ignores other time entries in status doing" do
+      expect(messages(entry("start@09:00", status: "doing"), entry("from@10:00 for~1h #review", status: "doing"), entry("end@17:00")))
+        .to be_empty
+    end
+
+    it "reports a todo end@ as todo only" do
+      expect(codes(entry("start@09:00"), entry("end@17:00", status: "todo"))).to eq([ :todo_time ])
+    end
+  end
+
   describe "several members" do
     it "checks each member on their own, in alphabetical order" do
       bert = create(:member, org: day.org, name: "bert")

@@ -1,6 +1,6 @@
 # Checks a day's entries for time markup that cannot add up: syntax the parser had
 # to give up on, a start@ without its end@, a total no day can hold, tag times
-# beyond the total, time that is still todo. A day without any time markup only
+# beyond the total, time that is still todo, an end@ that is still doing. A day without any time markup only
 # counts when the project requires times.
 #
 # The parser already reports what it found wrong inside a single log (EntryLog#issues);
@@ -66,7 +66,7 @@ class TimeValidation
     end
   end
 
-  # Per member and day: the start@ / end@ pair, the total, and time still marked todo.
+  # Per member and day: the start@ / end@ pair, the total, time still marked todo, an end@ still doing.
   #
   def day_issues(member, member_entries)
     timed = member_entries.select { |entry| timed?(entry) }
@@ -82,7 +82,7 @@ class TimeValidation
     end
 
     boundary_issues(member, timed) + total_issues(member, member_entries) + tag_time_issues(member, member_entries) +
-      past_end_issues(member, member_entries) + todo_issues(member, timed)
+      past_end_issues(member, member_entries) + todo_issues(member, timed) + doing_end_issues(member, timed)
   end
 
   def boundary_issues(member, timed)
@@ -156,6 +156,13 @@ class TimeValidation
   #
   def todo_issues(member, timed)
     timed.select(&:todo?).map { |entry| issue(:todo_time, "#{markers(entry)} is still marked as todo", member, entry) }
+  end
+
+  # An end@ closes the day, it cannot still be in progress.
+  #
+  def doing_end_issues(member, timed)
+    timed.select { |entry| entry.doing? && entry.parsed.day_end_minutes }
+      .map { |entry| issue(:doing_end, "#{marker(entry, :end)} is still marked as doing", member, entry) }
   end
 
   def issue(code, message, member, entry)
