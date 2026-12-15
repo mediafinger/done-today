@@ -165,7 +165,7 @@ RSpec.describe "Orgs::Days" do
     end
 
     it "keeps quiet about a day that adds up until the button is pressed" do
-      create(:entry, day:, member:, log: "start@09:00 end@17:00 a sound day")
+      create(:entry, day:, member:, log: "start@09:00 end@17:00 a sound day", status: "done")
 
       page = edit_day
 
@@ -187,7 +187,7 @@ RSpec.describe "Orgs::Days" do
     it "reports the all-clear with the day's total" do
       create(:entry, day:, member:, log: "start@09:00 kickoff")
       create(:entry, day:, member:, log: "#break for~30m")
-      create(:entry, day:, member:, log: "end@17:00 wrapped up")
+      create(:entry, day:, member:, log: "end@17:00 wrapped up", status: "done")
 
       page = validate_day
 
@@ -213,7 +213,7 @@ RSpec.describe "Orgs::Days" do
 
     it "checks only this member's own entries" do
       colleague = create(:participant, project:).member
-      create(:entry, day:, member:, log: "start@09:00 end@17:00 a sound day")
+      create(:entry, day:, member:, log: "start@09:00 end@17:00 a sound day", status: "done")
       create(:entry, day:, member: colleague, log: "start@09:00 an open day of theirs")
 
       page = validate_day
