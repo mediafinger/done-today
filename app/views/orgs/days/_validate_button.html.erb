@@ -1,0 +1,5 @@
+<%# locals: (project:, date:, unlocked: false) %>
+
+<%# checks this member's own times of the day -- see DaysController#validate_day %>
+<%= link_to "validate", edit_day_path(project.org, project, date, unlocked: (unlocked || nil), validate: "1"),
+      method: :get, role: "button", class: "slim" %>
