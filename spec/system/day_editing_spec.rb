@@ -220,6 +220,14 @@ RSpec.describe "Editing a day" do
       expect(log_field(entry).value).to eq("Wrote some code")
     end
 
+    it "validates the day on unlocking it" do
+      visit edit_day_path(org, project, yesterday)
+
+      click_link "🔒 unlock to edit"
+
+      expect(page).to have_css("#validation-ok", text: "Everything ok")
+    end
+
     it "saves changes while unlocked and locks the day again" do
       visit edit_day_path(org, project, yesterday, unlocked: "1")
 

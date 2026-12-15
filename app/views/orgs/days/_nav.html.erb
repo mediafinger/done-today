@@ -23,12 +23,12 @@
       <% end %>
 
       <%# A past day is read-only until it is unlocked on purpose -- the toggle covers
-          the whole day, and leaving the page drops it again. %>
+          the whole day, and leaving the page drops it again. Unlocking validates the day. %>
       <% if unlockable %>
         <% if unlocked %>
           <%= link_to "🔓 lock again", edit_day_path(project.org, project, date), method: :get, role: "button", class: "slim" %>
         <% else %>
-          <%= link_to "🔒 unlock to edit", edit_day_path(project.org, project, date, unlocked: "1"), method: :get, role: "button", class: "slim" %>
+          <%= link_to "🔒 unlock to edit", edit_day_path(project.org, project, date, unlocked: "1", validate: "1"), method: :get, role: "button", class: "slim" %>
         <% end %>
       <% end %>
     <% end %>

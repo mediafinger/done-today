@@ -99,6 +99,13 @@ RSpec.describe "Orgs::Days" do
       expect(response.body).to include("unlock to edit")
     end
 
+    it "validates the day on unlocking it" do
+      get edit_day_path(org, project, Time.zone.yesterday)
+
+      link = Nokogiri::HTML(response.body).css("a").find { it.text.include?("unlock to edit") }
+      expect(link["href"]).to eq(edit_day_path(org, project, Time.zone.yesterday, unlocked: "1", validate: "1"))
+    end
+
     it "does not offer a new entry field while the day is locked" do
       get edit_day_path(org, project, Time.zone.yesterday)
 
