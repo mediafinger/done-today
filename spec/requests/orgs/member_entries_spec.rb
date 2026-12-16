@@ -83,7 +83,7 @@ RSpec.describe "Orgs::MemberEntries" do
     it "offers to add or edit today" do
       link = read_member(member).css(".spacing-grid a").find { it.text == "add or edit" }
 
-      expect(link).to be_present
+      expect(link["href"]).to eq(edit_relative_day_path(org, project, "today"))
     end
 
     it "is a 404 for someone who is no member of the project" do

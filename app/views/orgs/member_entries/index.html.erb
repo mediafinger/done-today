@@ -8,7 +8,7 @@
 
   <div class="center">
     <% if allowed_to?(:create_entry?, @project) %>
-      <%= link_to "add or edit", edit_day_path(current_org, @project, Time.zone.today), method: :get, role: "button", class: "slim" %>
+      <%= link_to "add or edit", edit_relative_day_path(current_org, @project, "today"), method: :get, role: "button", class: "slim" %>
     <% end %>
   </div>
 
