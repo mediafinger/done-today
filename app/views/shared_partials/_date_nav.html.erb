@@ -1,10 +1,11 @@
 <%# the edit page stays in edit mode, every other page goes to the day's entries %>
-<% path = controller_name == "days" && action_name == "edit" ? :edit_day_path : :day_path %>
+<%# no date in the links: the page may be left open past midnight, see RelativeDaysController %>
+<% path = controller_name == "days" && action_name == "edit" ? :edit_relative_day_path : :relative_day_path %>
 
 <div role="group">
-  <%= link_to "yesterday", public_send(path, current_org, current_project, Time.zone.yesterday), method: :get, role: "button", class: "slim" %>
-  <%= link_to "today", public_send(path, current_org, current_project, Time.zone.today), method: :get, role: "button", class: "slim" %>
-  <%= link_to "tomorrow", public_send(path, current_org, current_project, Time.zone.tomorrow), method: :get, role: "button", class: "slim" %>
+  <% %w[yesterday today tomorrow].each do |day| %>
+    <%= link_to day, public_send(path, current_org, current_project, day), method: :get, role: "button", class: "slim" %>
+  <% end %>
 
   <%- # TODO: add datepicker to select any day %>
   <%- # <input type="date" id="datepicker" name="any-date" value= <%= Time.zone.today.iso8601 % > class="slimmer" /> %>

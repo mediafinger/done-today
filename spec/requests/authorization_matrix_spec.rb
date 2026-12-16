@@ -426,6 +426,21 @@ RSpec.describe "Authorization role matrix" do
     get day_path(org, project, Time.zone.today)
   end
 
+  # redirects to the dated day, which decides on reading or writing
+  row "GET /:org/:project/days/today", {
+    **locked_out, outsider: :not_found, member: :not_found, observer: :found, participant: :found, project_lead: :found,
+    org_owner: :found
+  } do
+    get relative_day_path(org, project, "today")
+  end
+
+  row "GET /:org/:project/days/today/edit", {
+    **locked_out, outsider: :not_found, member: :not_found, observer: :found, participant: :found, project_lead: :found,
+    org_owner: :found
+  } do
+    get edit_relative_day_path(org, project, "today")
+  end
+
   row "GET /:org/:project/days/:date/edit", {
     **locked_out, outsider: :not_found, member: :not_found, observer: :read_only, participant: :form, project_lead: :form,
     org_owner: :read_only
