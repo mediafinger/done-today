@@ -32,6 +32,7 @@ To prevent the ad-hoc reading of environment variables across the codebase, we u
 - All environment variables are registered at boot time with type-safety, default values, and required validation.
 - Missing required configuration values raise `KeyError` on boot to prevent runtime errors.
 - You can perform type-agnostic comparisons using `AppConf.is?(var, value)`.
+- `DONE_DB_NAME` names the databases (`_cable`, `_cache` and `_queue` derive from it), and `DONE_DB_NAME_TEST` defaults to `<DONE_DB_NAME>_test`. In a git worktree the app refuses to boot on the main checkout's `done_development` or `done_test` ([AGENTS.md](AGENTS.md)).
 - Local secrets/overrides should be added to [app_conf.local.rb](file:///Users/andy/Dropbox/www/2025/done_today/config/app_conf.local.rb), which is gitignored.
 
 ### 3. Authentication & Sessions

@@ -32,6 +32,9 @@
 # AppConf.server_name / AppConf.api_base_url ...
 
 class AppConf
+  # the main checkout's databases: done_development holds the real data
+  MAIN_CHECKOUT_DB_NAMES = %w[done_development done_test].freeze
+
   class << self
     # sets instance variable with given name and value
     def set(var_name, value)
@@ -72,6 +75,24 @@ class AppConf
       environment
     end
 
+    # follows DONE_DB_NAME, so one variable moves a worktree onto its own databases
+    def default_db_name_test(env = ENV)
+      env.key?("DONE_DB_NAME") ? "#{env.fetch('DONE_DB_NAME')}_test" : "done_test"
+    end
+
+    # a linked git worktree has a .git file, the main checkout a .git directory
+    def worktree?(root = File.expand_path("..", __dir__))
+      File.file?(File.join(root, ".git"))
+    end
+
+    # A worktree shares the Postgres server with the main checkout: it must not boot on its databases.
+    def guard_worktree_databases!(worktree: worktree?)
+      shared = [ done_db_name, done_db_name_test ] & MAIN_CHECKOUT_DB_NAMES
+      return unless worktree && shared.any?
+
+      raise KeyError, "a git worktree must not use #{shared.join(' and ')}, prefix the command with DONE_DB_NAME=done_wt_<branch>"
+    end
+
     private
 
     def git_output(args)
@@ -98,7 +119,7 @@ class AppConf
   # Database setup
   register :done_db_host, default: "localhost", required: production_env?
   register :done_db_name, default: "done_#{environment}", required: production_env?
-  register :done_db_name_test, default: "done_test"
+  register :done_db_name_test, default: default_db_name_test
   register :done_db_password, default: "", required: production_env?
   register :done_db_port, default: 5432, required: production_env?
   register :done_db_timeout_seconds, default: 5, required: production_env?
@@ -179,4 +200,7 @@ class AppConf
   #
   # inside use this syntax:
   #   AppConf.set :password, "secret"
+
+  # after the local overrides, which may set the database names too
+  guard_worktree_databases!
 end
