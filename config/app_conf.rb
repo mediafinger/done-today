@@ -72,6 +72,11 @@ class AppConf
       environment
     end
 
+    # follows DONE_DB_NAME, so one variable moves a worktree onto its own databases
+    def default_db_name_test(env = ENV)
+      env.key?("DONE_DB_NAME") ? "#{env.fetch('DONE_DB_NAME')}_test" : "done_test"
+    end
+
     private
 
     def git_output(args)
@@ -98,7 +103,7 @@ class AppConf
   # Database setup
   register :done_db_host, default: "localhost", required: production_env?
   register :done_db_name, default: "done_#{environment}", required: production_env?
-  register :done_db_name_test, default: "done_test"
+  register :done_db_name_test, default: default_db_name_test
   register :done_db_password, default: "", required: production_env?
   register :done_db_port, default: 5432, required: production_env?
   register :done_db_timeout_seconds, default: 5, required: production_env?
