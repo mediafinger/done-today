@@ -78,6 +78,11 @@ Rails.application.routes.draw do
       get "export_days_csv", to: "projects#export_days_csv", as: :export_days_csv_project
 
       resources :days, param: :date, only: %i[ show edit ], constraints: { date: /\d{4}-\d{2}-\d{2}/ }
+      # dated on the request, so a page left open overnight still links the right day
+      scope "days/:relative", controller: :relative_days, constraints: { relative: /yesterday|today|tomorrow/ } do
+        get "/", action: :show, as: :relative_day
+        get "edit", action: :edit, as: :edit_relative_day
+      end
       resources :entries, only: %i[ create update destroy ] do
         resource :history, only: %i[ show ], controller: "entry_histories"
       end

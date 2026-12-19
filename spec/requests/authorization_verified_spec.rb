@@ -44,6 +44,7 @@ RSpec.describe "Every action is authorized or skips it explicitly" do
     in [ "org_slug", _ ] then org.slug
     in [ "project_slug" | "slug", _ ] then project.slug
     in [ "date", _ ] then Time.zone.today.iso8601
+    in [ "relative", _ ] then "today"
     in [ "week", _ ] then "2026-W38"
     in [ "tag", _ ] then "handover"
     in [ "member_id", _ ] then colleague.id

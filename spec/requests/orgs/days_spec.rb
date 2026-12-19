@@ -413,7 +413,7 @@ RSpec.describe "Orgs::Days" do
 
       link = Nokogiri::HTML(response.body).css("nav a").find { it.text == "yesterday" }
 
-      expect(link["href"]).to eq(edit_day_path(org, project, Time.zone.yesterday))
+      expect(link["href"]).to eq(edit_relative_day_path(org, project, "yesterday"))
     end
 
     it "goes to the day's entries everywhere else" do
@@ -421,7 +421,7 @@ RSpec.describe "Orgs::Days" do
 
       link = Nokogiri::HTML(response.body).css("nav a").find { it.text == "yesterday" }
 
-      expect(link["href"]).to eq(day_path(org, project, Time.zone.yesterday))
+      expect(link["href"]).to eq(relative_day_path(org, project, "yesterday"))
     end
   end
 
