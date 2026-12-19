@@ -27,17 +27,17 @@ Ask me, if any implementation detail for this ticket is unclear or undecided.
 
 Each worktree uses its own databases, so that specs and migrations never touch `done_development`, `done_test` or those of another worktree:
 
-* Name them after the branch, `done_wt_<branch>` (lowercase, `_` for any other character, at most 40 characters). Prefix every Rails, Rake and RSpec command in the worktree with both variables, the development and the test name:
+* Name them after the branch, `done_wt_<branch>` (lowercase, `_` for any other character, at most 40 characters). Prefix every Rails, Rake and RSpec command in the worktree with it. The test databases follow as `<name>_test`:
 
   ```bash
-  DONE_DB_NAME=<name> DONE_DB_NAME_TEST=<name>_test bin/mcp_rake ...
+  DONE_DB_NAME=<name> bin/mcp_rake ...
   ```
 
-  Without the prefix, a command runs against `done_development` or `done_test`. Each shell command starts fresh, so repeat the prefix on every one.
+  Without the prefix, the app refuses to boot in a worktree (`AppConf.guard_worktree_databases!`), so nothing reaches `done_development` or `done_test`. Each shell command starts fresh, so repeat the prefix on every one.
 * Create them: in the development environment, `db:prepare` creates the four development and three test databases, loads the schemas and seeds the development database.
 
   ```bash
-  DONE_DB_NAME=<name> DONE_DB_NAME_TEST=<name>_test bin/mcp_rake db:prepare
+  DONE_DB_NAME=<name> bin/mcp_rake db:prepare
   ```
 
 * After a migration on the branch, run `db:migrate` with the prefix: it migrates the worktree's development database and dumps `db/schema.rb`. The specs load that schema into the test database (`maintain_test_schema!`).
@@ -50,7 +50,7 @@ Each worktree uses its own databases, so that specs and migrations never touch `
 
 ### Commands and tests
 
-Before every push, run the linters for the changed files and the related specs. Before the last push, run the full suite. After it, CI must turn green. In a worktree, prefix the commands with the database names.
+Before every push, run the linters for the changed files and the related specs. Before the last push, run the full suite. After it, CI must turn green. In a worktree, prefix the commands with `DONE_DB_NAME=<name>`.
 
 | Purpose                          | Command                                                                                                                                                                                                                                                    |
 |:---------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
