@@ -53,8 +53,7 @@ doro = User.create!(email: "doro@example.com", name: "doro", **shared_user_param
 
 puts "Creating Memberships"
 
-owner = Member.create!(user: andy, org:, role: "owner")
-lyvo_owner = Member.create!(user: andy, org: lyvo, role: "owner")
+owner = Member.create!(user: andy, org: lyvo, role: "owner")
 member = Member.create!(user: doro, org:, role: "member")
 
 
@@ -66,9 +65,8 @@ project_lvyo = Project.create!(name: "2026 V1", org: lyvo)
 
 puts "Creating Participations"
 
-Participant.create!(org:, project:, member: owner)
 Participant.create!(org:, project:, member: member)
-Participant.create!(org: lyvo, project: project_lvyo, member: lyvo_owner)
+Participant.create!(org: lyvo, project: project_lvyo, member: owner)
 
 
 puts "Creating Days"
@@ -81,9 +79,11 @@ end
 
 puts "Creating Entries"
 
-Day.where(project:).find_each do |day|
-  Entry.create!(day:, member: owner, log: Faker::Lorem.paragraph, status: Entry::STATES.sample)
-  Entry.create!(day:, member: member, log: Faker::Lorem.paragraph, status: Entry::STATES.sample)
+# each participant logs in their own project
+Participant.includes(project: :days).find_each do |participant|
+  participant.project.days.each do |day|
+    Entry.create!(day:, member: participant.member, log: Faker::Lorem.paragraph, status: Entry::STATES.sample)
+  end
 end
 
 

@@ -6,14 +6,20 @@ RSpec.describe "db:seed" do
 
   before { allow(AppConf).to receive(:environment).and_return("development") }
 
-  it "seeds both orgs, with participants, days and entries in each project" do
+  it "seeds both orgs, with a participant, days and entries in each project" do
     expect { seed }.to output(/all done/).to_stdout
 
-    andy = User.find_by!(email: "andy@example.com")
-    expect(andy.memberships.flat_map(&:participations).map { it.project.org.name }).to contain_exactly("Demo", "Lyvo")
+    expect(Member.all.map { [ it.user.email, it.org.name, it.role ] })
+      .to contain_exactly([ "andy@example.com", "Lyvo", "owner" ], [ "doro@example.com", "Demo", "member" ])
     expect(Project.all.map { [ it.name, it.participants.count, it.days.any? ] })
-      .to contain_exactly([ "example project", 2, true ], [ "2026 V1", 1, true ])
-    expect(Entry.count).to be_positive
+      .to contain_exactly([ "example project", 1, true ], [ "2026 V1", 1, true ])
+  end
+
+  it "has each participant log in their own project only" do
+    expect { seed }.to output.to_stdout
+
+    expect(Entry.includes(:member, day: :project).map { [ it.day.project.name, it.member.user.email ] }.uniq)
+      .to contain_exactly([ "example project", "doro@example.com" ], [ "2026 V1", "andy@example.com" ])
   end
 
   it "refuses to run on a database that holds records" do
